@@ -638,6 +638,28 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
   opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;max-width:88vw;text-align:center;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.center-toast{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:9999;width:max-content;max-width:min(340px,calc(100vw - 32px));
+  padding:14px 18px;border-radius:16px;text-align:center;
+  background:rgba(12,9,34,.97);border:1px solid rgba(94,242,255,.62);color:#d8faff;
+  font-size:13px;font-weight:700;line-height:1.4;
+  box-shadow:0 18px 44px rgba(0,0,0,.62),0 0 26px rgba(94,242,255,.3),inset 0 1px 0 rgba(255,255,255,.08);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .3s ease,visibility .3s ease;
+}
+.center-toast.show{opacity:1;visibility:visible}
+.sparkle-bubble{
+  position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);
+  z-index:9998;width:max-content;max-width:min(340px,calc(100vw - 30px));
+  padding:10px 16px;border-radius:14px;text-align:center;
+  background:rgba(12,9,34,.96);border:1px solid rgba(94,242,255,.55);color:#dff8ff;
+  font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 24px rgba(94,242,255,.25);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .35s ease,visibility .35s ease;
+}
+.sparkle-bubble.show{opacity:1;visibility:visible}
 .block{display:block}
 .hidden{display:none !important}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
@@ -1119,6 +1141,8 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="center-toast" id="centerToast" role="status" aria-live="polite"></div>
+<div class="sparkle-bubble" id="sparkleBubble" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
@@ -1618,6 +1642,7 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     if (name === "airlock") startAirlock();
     if (name === "ranger") renderRanger();
     if (name === "shop") renderShop();
+    if (name !== "ranger") hideSparkleBubble();
   }
 
   /* ---------- модалки ---------- */
@@ -1663,6 +1688,23 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     el.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+  }
+
+  let centerToastTimer = 0;
+  function showCenterToast(message) {
+    const el = $("#centerToast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(centerToastTimer);
+    centerToastTimer = setTimeout(() => el.classList.remove("show"), 2500);
+  }
+
+  function hideCenterToast() {
+    const el = $("#centerToast");
+    if (!el) return;
+    clearTimeout(centerToastTimer);
+    el.classList.remove("show");
   }
 
   function b64encode(str) {
@@ -1902,6 +1944,67 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
   };
 
   let sparkleBusy = false;
+  let sparkleBubbleTimers = [];
+
+  function effectiveRangerStat(key) {
+    const bonus = gearBonusTotals()[key] || 0;
+    return clamp(Math.round(Number(state.ranger[key]) || 0) + bonus, 0, 100);
+  }
+
+  function sparkleStatusText() {
+    const health = effectiveRangerStat("health");
+    const energy = effectiveRangerStat("energy");
+    if (health < 30 || energy < 30) return "Надо подлечиться...";
+    if (health > 50 && energy > 50) return "Готов к вылету!";
+    return "Держусь, капитан!";
+  }
+
+  function clearSparkleBubbleTimers() {
+    sparkleBubbleTimers.forEach((timer) => clearTimeout(timer));
+    sparkleBubbleTimers = [];
+  }
+
+  function showSparkleBubble() {
+    const el = $("#sparkleBubble");
+    if (!el) return;
+    clearSparkleBubbleTimers();
+    const stageBubble = $("#rangerBubble");
+    if (stageBubble) {
+      stageBubble.style.opacity = "0";
+      stageBubble.textContent = "";
+    }
+    el.textContent = "Спасибо за искорку, капитан";
+    el.classList.add("show");
+    sparkleBubbleTimers.push(setTimeout(() => {
+      el.textContent = sparkleStatusText();
+    }, 3000));
+    sparkleBubbleTimers.push(setTimeout(() => {
+      el.classList.remove("show");
+      if (stageBubble) {
+        stageBubble.style.opacity = "";
+        if (!stageBubble.textContent) {
+          stageBubble.textContent = rangerLine();
+          lastSaid = Date.now();
+        }
+      }
+      clearSparkleBubbleTimers();
+    }, 6600));
+  }
+
+  function hideSparkleBubble() {
+    const el = $("#sparkleBubble");
+    if (!el) return;
+    clearSparkleBubbleTimers();
+    el.classList.remove("show");
+    const stageBubble = $("#rangerBubble");
+    if (stageBubble) {
+      stageBubble.style.opacity = "";
+      if (!stageBubble.textContent) {
+        stageBubble.textContent = rangerLine();
+        lastSaid = Date.now();
+      }
+    }
+  }
 
   function updateRangerNameLabel() {
     const label = $("#rangerNameLabel");
@@ -2011,7 +2114,7 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     r.mood = clamp(r.mood + 6, 0, 100);
     r.last = Date.now();
     persist();
-    say("Спасибо за искорку, капитан");
+    lastSaid = Date.now();
     renderRanger();
     const mouth = $("#mouthPath");
     if (mouth) mouth.setAttribute("d", "M118 119q12 10 24 0");
@@ -2026,6 +2129,7 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
       stage.classList.add("react");
       setTimeout(() => stage.classList.remove("react"), 900);
     }
+    showSparkleBubble();
     floatIcon("💖");
     Music.sfx("heart");
     GameLog.log("sparkle", "Рейнджер получил искорку", { mood: Math.round(r.mood) });
@@ -2112,13 +2216,13 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     if (!action || !itemId) return;
     if (inventoryCount(itemId) <= 0) {
       Music.sfx("fail");
-      say("Купите предмет в арсенале — без снаряжения никак.");
-      toast("Купите предмет в арсенале");
+      showCenterToast("Купите предмет в Космическом арсенале!");
       return;
     }
     const now = Date.now();
     if (now - (actionCooldown[kind] || 0) < 900) return;
     actionCooldown[kind] = now;
+    hideCenterToast();
     consumeFromInventory(itemId);
 
     const r = state.ranger;
@@ -2150,7 +2254,7 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     if (!ownedItems.length) {
       const empty = document.createElement("p");
       empty.className = "gear-empty";
-      empty.textContent = "Купите предмет в арсенале.";
+      empty.textContent = "Пока пусто — купите снаряжение в Космическом арсенале.";
       list.appendChild(empty);
     }
     ownedItems.forEach((item) => {
