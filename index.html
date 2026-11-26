@@ -369,6 +369,14 @@ h1 span{
   box-shadow:0 0 10px rgba(94,242,255,.6),0 0 20px rgba(87,242,165,.28),inset 0 1px 2px rgba(255,255,255,.5);
   transition:background .3s ease,box-shadow .3s ease,opacity .3s ease,transform .3s ease;
 }
+.oxy-seg::before{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:
+    radial-gradient(circle at 32% 32%,rgba(4,20,16,.82) 0 1.7px,transparent 2.1px),
+    radial-gradient(circle at 68% 32%,rgba(4,20,16,.82) 0 1.7px,transparent 2.1px),
+    radial-gradient(circle at 32% 68%,rgba(4,20,16,.82) 0 1.7px,transparent 2.1px),
+    radial-gradient(circle at 68% 68%,rgba(4,20,16,.82) 0 1.7px,transparent 2.1px);
+}
 .oxy-seg::after{
   content:"";position:absolute;inset:21%;border-radius:50%;
   box-shadow:inset 0 0 0 1.5px rgba(6,35,26,.22);
@@ -412,10 +420,12 @@ h1 span{
 }
 .ranger-stage svg{width:min(78%,250px);height:auto;display:block;filter:drop-shadow(0 0 22px rgba(94,242,255,.18))}
 .bubble{
-  position:absolute;top:10px;left:10px;right:10px;margin:0 auto;max-width:88%;
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  z-index:999;white-space:nowrap;width:max-content;max-width:calc(100% - 16px);
+  overflow:hidden;text-overflow:ellipsis;text-align:center;
   background:rgba(12,9,34,.92);border:1px solid rgba(94,242,255,.34);
-  border-radius:14px;padding:8px 11px;font-size:12.5px;color:#cfe6ff;text-align:center;
-  box-shadow:0 6px 18px rgba(0,0,0,.45);transition:opacity .25s ease;z-index:2;
+  border-radius:14px;padding:8px 11px;font-size:12.5px;color:#cfe6ff;
+  box-shadow:0 6px 18px rgba(0,0,0,.45);transition:opacity .25s ease;
 }
 .float-ico{
   position:absolute;font-size:24px;pointer-events:none;z-index:3;
@@ -1038,7 +1048,7 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
       <button class="btn" type="button" data-act="train"><span>⚔️</span>Тренировать<small>Дрон · <b data-count="drone">0</b></small></button>
       <button class="btn" type="button" data-act="rest"><span>💤</span>Отдохнуть<small>Батарея · <b data-count="battery">0</b></small></button>
     </div>
-    <p class="hint">Действия расходуют предметы из инвентаря — их покупают в арсенале. Бесплатно только погладить и поиграть. Экипировка меняет вид пилота.</p>
+    <p class="hint">Действия расходуют предметы из инвентаря — их покупают в арсенале. Рейнджер ждёт искорку. Экипировка меняет вид пилота.</p>
   </section>
 
   <!-- ================= МАГАЗИН ================= -->
@@ -1536,6 +1546,10 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
 
   function unlockAudio() {
     Music.unlock();
+    if (Music.ctx) {
+      const resume = Music.ctx.resume();
+      if (resume && typeof resume.catch === "function") resume.catch(() => {});
+    }
     Music.setMuted(state.muted);
   }
 
@@ -2403,7 +2417,7 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
       if (locked) {
         const lock = document.createElement("span");
         lock.className = "tag-lock";
-        lock.textContent = "нужно " + item.unlock + " " + winsWord(item.unlock);
+        lock.textContent = "нужно: " + item.unlock + " " + winsWord(item.unlock);
         card.appendChild(lock);
       }
       grid.appendChild(card);
@@ -3571,6 +3585,27 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     lastWord: ""
   };
 
+  let airPool = [];
+
+  function drawAirWord() {
+    if (!airPool.length) {
+      airPool = AIR_WORDS.slice();
+      for (let i = airPool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = airPool[i];
+        airPool[i] = airPool[j];
+        airPool[j] = tmp;
+      }
+      if (airPool.length > 1 && airPool[airPool.length - 1][0] === air.lastWord) {
+        const swapIndex = airPool.length - 2;
+        const last = airPool[airPool.length - 1];
+        airPool[airPool.length - 1] = airPool[swapIndex];
+        airPool[swapIndex] = last;
+      }
+    }
+    return airPool.pop();
+  }
+
   function buildAirlockKeyboard() {
     const kb = $("#keyboard");
     if (!kb || kb.childElementCount) return;
@@ -3600,12 +3635,7 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
   }
 
   function newAirRound() {
-    let entry = pick(AIR_WORDS);
-    let guard = 0;
-    while (entry[0] === air.lastWord && guard < 20) {
-      entry = pick(AIR_WORDS);
-      guard += 1;
-    }
+    const entry = drawAirWord();
     air.lastWord = entry[0];
     air.word = entry[0];
     air.hint = entry[1];
@@ -3920,6 +3950,8 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     Music.setMuted(state.muted);
     document.addEventListener("pointerdown", unlockAudio, { once: true, passive: true });
     document.addEventListener("keydown", unlockAudio, { once: true });
+    document.addEventListener("touchstart", unlockAudio, { passive: true });
+    document.addEventListener("click", unlockAudio);
     setInterval(rangerDecayTick, 60000);
   }
 
