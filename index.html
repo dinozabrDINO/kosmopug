@@ -268,23 +268,55 @@ h1 span{
 }
 .sunk-counter b{color:#f2e6ff;font-size:12px;text-shadow:0 0 8px rgba(200,120,255,.8)}
 .sunk-counter.bump{animation:bump .4s cubic-bezier(.2,1.6,.4,1)}
-.board-wrap{width:100%}
-.board-wrap.compact{width:62%;margin:0 auto;max-width:220px}
+.tiny-hint{font-size:9.5px;color:#7f89b5;letter-spacing:.02em}
+.board{display:grid;grid-template-columns:15px minmax(0,1fr);grid-template-rows:15px auto;gap:4px;width:100%;margin:2px 0 0}
+.board-corner{grid-column:1;grid-row:1}
+.board-cols{
+  grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;
+  align-items:center;text-align:center;padding:0 5px;
+  font-size:8.5px;font-weight:800;letter-spacing:.03em;color:#7fe9ff;opacity:.85;
+}
+.board-rows{
+  grid-column:1;grid-row:2;display:grid;grid-template-rows:repeat(8,1fr);gap:2px;
+  align-items:center;text-align:center;padding:5px 0;
+  font-size:8.5px;font-weight:800;color:#7fe9ff;opacity:.85;
+}
+.board .grid{grid-column:2;grid-row:2}
+.board.enemy .board-cols,.board.enemy .board-rows{color:#ff9ae0}
+.board.compact{width:78%;max-width:300px;margin:0 auto}
 .grid{
-  display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:100%;
-  background:linear-gradient(180deg,rgba(12,9,34,.9),rgba(7,5,20,.9));
-  padding:6px;border-radius:16px;border:1px solid rgba(94,242,255,.18);
-  box-shadow:inset 0 0 26px rgba(60,40,140,.28),0 10px 24px rgba(0,0,0,.35);
+  display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:100%;padding:5px;
+  border-radius:14px;background:rgba(4,10,18,.72);border:1px solid rgba(94,242,255,.3);
+  box-shadow:inset 0 0 26px rgba(40,170,220,.16),0 10px 24px rgba(0,0,0,.35);
 }
+.board.enemy .grid{
+  border-color:rgba(255,95,210,.35);background:rgba(16,5,24,.72);
+  box-shadow:inset 0 0 26px rgba(190,60,240,.16),0 10px 24px rgba(0,0,0,.35);
+}
+.grid.placing{touch-action:none}
 .cell{
-  aspect-ratio:1;padding:0;border-radius:7px;border:1px solid rgba(126,110,255,.16);
-  background:linear-gradient(180deg,rgba(40,33,88,.72),rgba(19,15,46,.82));
-  touch-action:manipulation;position:relative;cursor:pointer;transition:background .14s ease,box-shadow .14s ease;
+  aspect-ratio:1;padding:0;border-radius:6px;border:1px solid rgba(94,242,255,.18);
+  background:linear-gradient(180deg,rgba(7,40,60,.62),rgba(3,14,26,.86));
+  touch-action:manipulation;position:relative;cursor:pointer;
+  transition:background .12s ease,box-shadow .12s ease,border-color .12s ease;
 }
-.cell:active{background:rgba(70,60,140,.7)}
-.cell.ship{background:linear-gradient(180deg,#6455e6,#3a2e9e);border-color:#9182ff;box-shadow:inset 0 0 8px rgba(160,140,255,.55)}
-.cell.preview-ok{background:rgba(87,242,165,.4);border-color:rgba(87,242,165,.8)}
-.cell.preview-bad{background:rgba(255,107,129,.55);border-color:rgba(255,107,129,.9);animation:shake .3s ease}
+.board.player .cell{border-color:rgba(94,242,255,.3)}
+.board.enemy .cell{border-color:rgba(255,95,210,.3);background:linear-gradient(180deg,rgba(44,15,58,.62),rgba(16,6,26,.86))}
+.cell:active{filter:brightness(1.18)}
+.cell.ship{
+  background:linear-gradient(180deg,#6bf5ff,#1696cf 55%,#0a3b69);
+  border-color:#b5faff;
+  box-shadow:0 0 10px rgba(94,242,255,.55),inset 0 0 8px rgba(255,255,255,.38);
+}
+.cell.preview-ok{
+  background:rgba(87,242,165,.38);border-color:rgba(87,242,165,.9);
+  box-shadow:0 0 12px rgba(87,242,165,.55),inset 0 0 8px rgba(87,242,165,.3);
+}
+.cell.preview-bad{
+  background:rgba(255,107,129,.42);border-color:rgba(255,107,129,.95);
+  box-shadow:0 0 12px rgba(255,107,129,.45);
+}
+.board.enemy .cell:not(:disabled){cursor:crosshair}
 .cell.hit::after,.cell.miss::after,.cell.sunk::after{
   content:"";position:absolute;inset:17%;border-radius:50%;
 }
@@ -320,16 +352,35 @@ h1 span{
   box-shadow:0 0 9px rgba(255,212,94,.8);
 }
 .cell:disabled{cursor:default}
-.fleet{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 4px}
+.ship-dock{
+  margin-top:12px;padding:10px 11px 11px;border-radius:18px;
+  border:1px solid rgba(94,242,255,.22);
+  background:linear-gradient(160deg,rgba(10,32,48,.78),rgba(8,14,28,.86));
+  box-shadow:inset 0 0 24px rgba(40,140,180,.12),0 10px 24px rgba(0,0,0,.28);
+}
+.dock-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.dock-title{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9ff7ff}
+.dock-rotate{
+  min-height:40px;padding:7px 11px;border-radius:11px;display:inline-flex;align-items:center;gap:6px;
+  border:1px solid rgba(94,242,255,.35);background:rgba(12,32,50,.9);color:#c9f8ff;
+  font-size:11.5px;font-weight:700;cursor:pointer;touch-action:manipulation;
+}
+.dock-rotate:active{transform:scale(.96)}
+.dock-rotate span{color:#8dffc4;font-weight:800}
+.fleet{display:flex;gap:7px;flex-wrap:wrap;margin:7px 0 4px}
 .fleet-btn{
   min-height:44px;padding:7px 11px;border-radius:12px;display:flex;align-items:center;gap:6px;
-  border:1px solid rgba(126,110,255,.3);background:rgba(22,17,52,.85);color:#c9d4ff;
+  border:1px solid rgba(94,242,255,.28);background:rgba(8,26,42,.85);color:#c9f4ff;
   font-size:12px;font-weight:700;touch-action:manipulation;cursor:pointer;
 }
 .fleet-btn .ship-dots{display:flex;gap:2px}
-.fleet-btn i{width:6px;height:13px;border-radius:2px;background:#7c6cff;display:block;box-shadow:0 0 5px rgba(124,108,255,.7)}
-.fleet-btn.active{border-color:var(--neon);color:#9ff7ff;box-shadow:0 0 14px rgba(94,242,255,.28),inset 0 0 12px rgba(94,242,255,.12)}
+.fleet-btn i{width:6px;height:13px;border-radius:2px;background:#5ef2ff;display:block;box-shadow:0 0 5px rgba(94,242,255,.7)}
+.fleet-btn.active{border-color:var(--neon);color:#eaffff;box-shadow:0 0 14px rgba(94,242,255,.32),inset 0 0 12px rgba(94,242,255,.14)}
 .fleet-btn.placed{opacity:.32;pointer-events:none}
+.dock-empty{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:11.5px;font-weight:700;color:#8dffc4}
+.dock-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.dock-actions .btn{min-height:48px;font-size:12px}
+.dock-actions .btn.primary{flex:0 0 34%}
 .row-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
 .btn{
   flex:1;min-width:90px;min-height:46px;padding:10px 14px;border-radius:14px;
@@ -675,6 +726,13 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
   .word{gap:4px}
   .slot{min-width:25px;height:37px;font-size:16px;border-radius:7px}
   .inv-chip{font-size:10.5px;padding:7px 8px;gap:5px}
+  #screen-battleship{padding-left:6px;padding-right:6px}
+  .board{grid-template-columns:10px minmax(0,1fr);gap:2px}
+  .board-cols{font-size:7.5px;padding:0 2px}
+  .board-rows{font-size:7.5px;padding:2px 0}
+  .grid{padding:2px;gap:1px}
+  .cell{border-radius:5px}
+  .board.compact{width:92%}
 }
 @media (min-width:560px){
   #invCanvas{height:460px}
@@ -866,25 +924,48 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     </div>
 
     <div id="bsPlacement">
-      <div class="section-label" style="margin-top:0">Ваш флот</div>
-      <div class="fleet" id="fleetBar"></div>
-      <div class="board-wrap"><div class="grid" id="placeGrid" role="grid" aria-label="Расстановка кораблей"></div></div>
-      <div class="row-actions">
-        <button class="btn ghost" type="button" id="bsRotate">↻ Повернуть</button>
-        <button class="btn ghost" type="button" id="bsAuto">Авто</button>
-        <button class="btn primary" type="button" id="bsReady" disabled>Готово</button>
+      <div class="board-label-row">
+        <span class="board-label">Ваш флот</span>
+        <span class="tiny-hint">зелёный призрак — можно ставить</span>
       </div>
-      <p class="hint">Корабли не должны касаться друг друга. Красная подсветка — позиция занята или выходит за границы.</p>
+      <div class="board player">
+        <div class="board-corner" aria-hidden="true"></div>
+        <div class="board-cols" id="placeCols" aria-hidden="true"></div>
+        <div class="board-rows" id="placeRows" aria-hidden="true"></div>
+        <div class="grid player placing" id="placeGrid" role="grid" aria-label="Расстановка кораблей"></div>
+      </div>
+      <div class="ship-dock">
+        <div class="dock-head">
+          <span class="dock-title">Корабли</span>
+          <button class="dock-rotate" type="button" id="bsRotate" aria-label="Повернуть корабль">↻ <span id="bsRotateState">гориз.</span></button>
+        </div>
+        <div class="fleet" id="fleetBar" aria-label="Доступные корабли"></div>
+        <div class="row-actions dock-actions">
+          <button class="btn ghost" type="button" id="bsAuto">Расставить автоматически</button>
+          <button class="btn primary" type="button" id="bsReady" disabled>Готово</button>
+        </div>
+        <p class="hint">Выберите корабль, поверните ↻ и коснитесь поля. Нажмите на поставленный корабль, чтобы переставить.</p>
+      </div>
     </div>
 
     <div id="bsBattle" class="hidden">
       <div class="board-label-row">
         <span class="board-label">Поле противника</span>
-        <span class="sunk-counter">Подбито: <b id="bsSunk">0</b> / 7</span>
+        <span class="sunk-counter">Подбито: <b id="bsSunk">0</b> / <span id="bsTotal">10</span></span>
       </div>
-      <div class="board-wrap"><div class="grid" id="enemyGrid" role="grid" aria-label="Поле противника"></div></div>
+      <div class="board enemy">
+        <div class="board-corner" aria-hidden="true"></div>
+        <div class="board-cols" id="enemyCols" aria-hidden="true"></div>
+        <div class="board-rows" id="enemyRows" aria-hidden="true"></div>
+        <div class="grid enemy" id="enemyGrid" role="grid" aria-label="Поле противника"></div>
+      </div>
       <div class="board-label">Ваш флот</div>
-      <div class="board-wrap compact"><div class="grid" id="ownGrid" role="grid" aria-label="Ваше поле"></div></div>
+      <div class="board player compact">
+        <div class="board-corner" aria-hidden="true"></div>
+        <div class="board-cols" id="ownCols" aria-hidden="true"></div>
+        <div class="board-rows" id="ownRows" aria-hidden="true"></div>
+        <div class="grid player" id="ownGrid" role="grid" aria-label="Ваше поле"></div>
+      </div>
       <p class="hint">Попадание — фиолетовая пуговица и дополнительный ход. Промах — золотая, ход переходит ИИ. ИИ тоже ходит повторно, если попал.</p>
     </div>
   </section>
@@ -3160,7 +3241,9 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
      ИГРА 2: МОРСКОЙ БОЙ
      ========================================================== */
   const BS_N = 8;
-  const BS_FLEET = [4, 3, 2, 2, 1, 1, 1];
+  const BS_FLEET = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
+  const BS_TOTAL = BS_FLEET.length;
+  const BS_LETTERS = ["А", "Б", "В", "Г", "Д", "Е", "Ж", "З"];
 
   const bs = {
     phase: "idle",
@@ -3179,8 +3262,28 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     busy: false,
     flash: [],
     flashTimer: 0,
-    aiQueue: []
+    aiQueue: [],
+    previewIndex: null
   };
+
+  function buildBoardCoordinates() {
+    const cols = BS_LETTERS.slice(0, BS_N);
+    const rows = Array.from({ length: BS_N }, (_, i) => String(i + 1));
+    [["#placeCols", cols], ["#placeRows", rows],
+      ["#enemyCols", cols], ["#enemyRows", rows],
+      ["#ownCols", cols], ["#ownRows", rows]].forEach(([selector, values]) => {
+      const el = $(selector);
+      if (!el) return;
+      el.innerHTML = "";
+      values.forEach((value) => {
+        const span = document.createElement("span");
+        span.textContent = value;
+        el.appendChild(span);
+      });
+    });
+    const total = $("#bsTotal");
+    if (total) total.textContent = String(BS_TOTAL);
+  }
 
   function bsIdx(r, c) {
     return r * BS_N + c;
@@ -3219,7 +3322,9 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
 
   function startBattleship() {
     GameLog.log("game-start", "Старт: Морской бой", { game: "battleship", round: state.bsRound });
+    buildBoardCoordinates();
     clearTimeout(bs.timer);
+    clearTimeout(bs.flashTimer);
     bs.phase = "placement";
     bs.nextShipId = 0;
     bs.playerBoard = new Array(BS_N * BS_N).fill(0);
@@ -3235,14 +3340,15 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     bs.busy = false;
     bs.flash = [];
     bs.aiQueue = [];
+    bs.previewIndex = null;
     $("#bsPlacement").classList.remove("hidden");
     $("#bsBattle").classList.add("hidden");
-    const rotate = $("#bsRotate");
-    if (rotate) rotate.textContent = "↻ Повернуть";
     updateBsHud();
     setBsStatus("Расстановка");
+    updateRotateUI();
     renderFleetBar();
     renderPlacementGrid();
+    updateBsCounter();
     const ready = $("#bsReady");
     if (ready) ready.disabled = true;
   }
@@ -3252,6 +3358,7 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     clearTimeout(bs.flashTimer);
     bs.phase = "idle";
     bs.busy = false;
+    bs.previewIndex = null;
   }
 
   function updateBsHud() {
@@ -3266,6 +3373,13 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     if (chip) chip.textContent = text;
   }
 
+  function updateRotateUI() {
+    const stateLabel = $("#bsRotateState");
+    if (stateLabel) stateLabel.textContent = bs.vertical ? "верт." : "гориз.";
+    const btn = $("#bsRotate");
+    if (btn) btn.title = bs.vertical ? "Корабль стоит вертикально" : "Корабль стоит горизонтально";
+  }
+
   function renderFleetBar() {
     const bar = $("#fleetBar");
     if (!bar) return;
@@ -3274,28 +3388,38 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
       const total = BS_FLEET.filter((s) => s === size).length;
       if (!total) return;
       const left = bs.remaining.filter((s) => s === size).length;
+      if (left === 0) return;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "fleet-btn" + (left === 0 ? " placed" : "") + (bs.selected === size && left > 0 ? " active" : "");
       btn.disabled = left === 0;
+      btn.setAttribute("aria-pressed", String(bs.selected === size && left > 0));
+      btn.title = "Осталось: " + left + " × " + size;
 
       const dots = document.createElement("span");
       dots.className = "ship-dots";
       for (let i = 0; i < size; i++) dots.appendChild(document.createElement("i"));
 
       const label = document.createElement("span");
-      label.textContent = size + "×" + left;
+      label.textContent = left + "×" + size;
 
       btn.appendChild(dots);
       btn.appendChild(label);
       btn.addEventListener("click", () => {
         if (left === 0) return;
         bs.selected = size;
+        clearPlacementPreview();
         renderFleetBar();
         Music.sfx("click");
       });
       bar.appendChild(btn);
     });
+    if (!bar.childElementCount) {
+      const empty = document.createElement("span");
+      empty.className = "dock-empty";
+      empty.textContent = "Все корабли расставлены";
+      bar.appendChild(empty);
+    }
   }
 
   function renderPlacementGrid() {
@@ -3306,17 +3430,46 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = "cell";
+      cell.dataset.i = String(i);
       cell.setAttribute("role", "gridcell");
-      cell.setAttribute("aria-label", "Клетка " + (Math.floor(i / BS_N) + 1) + "-" + ((i % BS_N) + 1));
+      cell.setAttribute("aria-label", BS_LETTERS[i % BS_N] + (Math.floor(i / BS_N) + 1));
       if (bs.playerBoard[i]) cell.classList.add("ship");
       if (bs.flash.indexOf(i) !== -1) cell.classList.add("preview-bad");
-      cell.addEventListener("click", () => placePlayerShip(i));
       grid.appendChild(cell);
     }
+    updateBsCounter();
+  }
+
+  function clearPlacementPreview() {
+    const grid = $("#placeGrid");
+    if (grid) {
+      grid.querySelectorAll(".preview-ok,.preview-bad").forEach((cell) => {
+        cell.classList.remove("preview-ok", "preview-bad");
+      });
+    }
+    bs.previewIndex = null;
+  }
+
+  function updatePlacementPreview(index) {
+    if (bs.phase !== "placement") return;
+    clearPlacementPreview();
+    bs.previewIndex = index;
+    const size = bs.selected;
+    if (!size) return;
+    const grid = $("#placeGrid");
+    if (!grid) return;
+    const cells = cellsFor(index, size, bs.vertical);
+    const targets = cells || [index];
+    const valid = !!cells && canPlace(bs.playerBoard, cells);
+    targets.forEach((cellIndex) => {
+      const cell = grid.querySelector('[data-i="' + cellIndex + '"]');
+      if (cell) cell.classList.add(valid ? "preview-ok" : "preview-bad");
+    });
   }
 
   function flashPlacement(cells) {
     bs.flash = cells.filter((c) => c >= 0 && c < BS_N * BS_N);
+    bs.previewIndex = null;
     renderPlacementGrid();
     clearTimeout(bs.flashTimer);
     bs.flashTimer = setTimeout(() => {
@@ -3325,29 +3478,60 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     }, 430);
   }
 
+  function pickUpShip(id) {
+    const ship = bs.playerShips.find((entry) => entry.id === id);
+    if (!ship) return false;
+    ship.cells.forEach((cellIndex) => { bs.playerBoard[cellIndex] = 0; });
+    bs.playerShips = bs.playerShips.filter((entry) => entry.id !== id);
+    bs.remaining.push(ship.size);
+    bs.selected = ship.size;
+    bs.vertical = ship.cells.length > 1 && ship.cells[1] === ship.cells[0] + BS_N;
+    bs.flash = [];
+    bs.previewIndex = null;
+    renderPlacementGrid();
+    renderFleetBar();
+    updateRotateUI();
+    const ready = $("#bsReady");
+    if (ready) ready.disabled = true;
+    setBsStatus("Расстановка");
+    Music.sfx("click");
+    toast("Корабль снят — поставьте заново");
+    return true;
+  }
+
   function placePlayerShip(index) {
     if (bs.phase !== "placement") return;
-    const size = bs.selected;
-    if (!size || bs.remaining.indexOf(size) === -1) return;
+    if (bs.playerBoard[index]) {
+      pickUpShip(bs.playerBoard[index]);
+      return;
+    }
+    let size = bs.selected;
+    if (!size || bs.remaining.indexOf(size) === -1) {
+      size = bs.remaining[0] || null;
+      bs.selected = size;
+      if (!size) return;
+      renderFleetBar();
+    }
     const cells = cellsFor(index, size, bs.vertical);
     if (!cells || !canPlace(bs.playerBoard, cells)) {
-      const partial = cells || [index];
-      flashPlacement(partial);
+      flashPlacement(cells || [index]);
       Music.sfx("fail");
       toast("Здесь нельзя: занято или край поля");
       return;
     }
     const id = ++bs.nextShipId;
-    cells.forEach((c) => { bs.playerBoard[c] = id; });
+    cells.forEach((cellIndex) => { bs.playerBoard[cellIndex] = id; });
     bs.playerShips.push({ id, size, cells, hits: 0 });
     bs.remaining.splice(bs.remaining.indexOf(size), 1);
-    const next = bs.remaining[0] || null;
-    bs.selected = next;
+    bs.selected = bs.remaining[0] || null;
+    bs.flash = [];
+    bs.previewIndex = null;
     renderPlacementGrid();
     renderFleetBar();
-    Music.sfx("click");
     const ready = $("#bsReady");
     if (ready) ready.disabled = bs.remaining.length > 0;
+    setBsStatus(bs.remaining.length ? "Расстановка" : "Флот готов");
+    Music.sfx("click");
   }
 
   function autoPlaceFleet(board, ships, counterStart) {
@@ -3357,7 +3541,7 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     const sizes = BS_FLEET.slice().sort((a, b) => b - a);
     for (const size of sizes) {
       let placed = false;
-      for (let attempt = 0; attempt < 500 && !placed; attempt++) {
+      for (let attempt = 0; attempt < 900 && !placed; attempt++) {
         const vertical = Math.random() < 0.5;
         const r = randInt(0, BS_N - 1);
         const c = randInt(0, BS_N - 1);
@@ -3375,40 +3559,64 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
 
   function autoPlacePlayer() {
     if (bs.phase !== "placement") return;
-    let tries = 0;
-    do {
+    let ok = false;
+    for (let tries = 0; tries < 40 && !ok; tries++) {
       bs.nextShipId = autoPlaceFleet(bs.playerBoard, bs.playerShips, 0);
-      tries += 1;
-    } while (bs.playerShips.length < BS_FLEET.length && tries < 8);
+      ok = bs.playerShips.length === BS_FLEET.length;
+    }
+    if (!ok) {
+      bs.playerBoard.fill(0);
+      bs.playerShips = [];
+      bs.remaining = BS_FLEET.slice();
+      bs.selected = BS_FLEET[0];
+      bs.vertical = false;
+      renderPlacementGrid();
+      renderFleetBar();
+      updateRotateUI();
+      const ready = $("#bsReady");
+      if (ready) ready.disabled = true;
+      toast("Не удалось расставить автоматически");
+      return;
+    }
     bs.remaining = [];
     bs.selected = null;
+    bs.vertical = false;
+    bs.flash = [];
+    bs.previewIndex = null;
     renderPlacementGrid();
     renderFleetBar();
+    updateRotateUI();
     const ready = $("#bsReady");
     if (ready) ready.disabled = false;
+    setBsStatus("Флот готов");
     Music.sfx("click");
   }
 
   function startBattle() {
     if (bs.remaining.length > 0) return;
-    let tries = 0;
-    do {
+    let ok = false;
+    for (let tries = 0; tries < 40 && !ok; tries++) {
       autoPlaceFleet(bs.enemyBoard, bs.enemyShips, 0);
-      tries += 1;
-    } while (bs.enemyShips.length < BS_FLEET.length && tries < 8);
+      ok = bs.enemyShips.length === BS_FLEET.length;
+    }
+    if (!ok) {
+      toast("Не удалось расставить флот ИИ — попробуйте ещё раз");
+      return;
+    }
     bs.turn = "player";
     bs.busy = false;
     bs.phase = "battle";
     bs.enemyShots = new Set();
     bs.playerShots = new Set();
     bs.aiQueue = [];
+    bs.previewIndex = null;
     $("#bsPlacement").classList.add("hidden");
     $("#bsBattle").classList.remove("hidden");
     setBsStatus("Ваш ход");
     updateBsHud();
+    updateBsCounter();
     renderEnemyGrid();
     renderOwnGrid();
-    updateBsCounter();
     Music.sfx("click");
   }
 
@@ -3423,6 +3631,8 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
   }
 
   function updateBsCounter(bump) {
+    const total = $("#bsTotal");
+    if (total) total.textContent = String(BS_TOTAL);
     const value = $("#bsSunk");
     if (!value) return;
     const sunk = bs.enemyShips.filter(isSunk).length;
@@ -3445,8 +3655,9 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = "cell enemy";
+      cell.dataset.i = String(i);
       cell.setAttribute("role", "gridcell");
-      cell.setAttribute("aria-label", "Выстрел " + (Math.floor(i / BS_N) + 1) + "-" + ((i % BS_N) + 1));
+      cell.setAttribute("aria-label", "Выстрел " + BS_LETTERS[i % BS_N] + (Math.floor(i / BS_N) + 1));
       if (bs.playerShots.has(i)) {
         cell.disabled = true;
         const ship = shipAt(bs.enemyShips, bs.enemyBoard, i);
@@ -3471,8 +3682,10 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = "cell";
+      cell.dataset.i = String(i);
       cell.disabled = true;
       cell.setAttribute("role", "gridcell");
+      cell.setAttribute("aria-label", "Ваша клетка " + BS_LETTERS[i % BS_N] + (Math.floor(i / BS_N) + 1));
       if (bs.playerBoard[i]) cell.classList.add("ship");
       if (bs.enemyShots.has(i)) {
         const ship = shipAt(bs.playerShips, bs.playerBoard, i);
@@ -3636,7 +3849,8 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
     if (rotate) {
       rotate.addEventListener("click", () => {
         bs.vertical = !bs.vertical;
-        rotate.textContent = bs.vertical ? "↕ Вертикально" : "↻ Повернуть";
+        updateRotateUI();
+        clearPlacementPreview();
         Music.sfx("click");
       });
     }
@@ -3650,6 +3864,55 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
           return;
         }
         startBattle();
+      });
+    }
+
+    const grid = $("#placeGrid");
+    if (grid && !grid.dataset.pointerBound) {
+      grid.dataset.pointerBound = "1";
+      let pressing = false;
+      const cellAt = (x, y) => {
+        const el = document.elementFromPoint(x, y);
+        const cell = el && el.closest("#placeGrid .cell");
+        return cell ? { cell, index: Number(cell.dataset.i) } : null;
+      };
+      grid.addEventListener("pointerdown", (event) => {
+        if (bs.phase !== "placement") return;
+        pressing = true;
+        const hit = cellAt(event.clientX, event.clientY);
+        if (hit) updatePlacementPreview(hit.index);
+        if (grid.setPointerCapture) {
+          try { grid.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+        }
+        event.preventDefault();
+      });
+      grid.addEventListener("pointermove", (event) => {
+        if (bs.phase !== "placement") return;
+        const hit = cellAt(event.clientX, event.clientY);
+        if (hit) updatePlacementPreview(hit.index);
+        else clearPlacementPreview();
+      });
+      grid.addEventListener("pointerup", (event) => {
+        if (!pressing) return;
+        pressing = false;
+        const hit = cellAt(event.clientX, event.clientY);
+        if (hit) {
+          placePlayerShip(hit.index);
+        } else {
+          clearPlacementPreview();
+        }
+      });
+      grid.addEventListener("pointercancel", () => {
+        pressing = false;
+        clearPlacementPreview();
+      });
+      grid.addEventListener("pointerleave", () => {
+        if (!pressing) clearPlacementPreview();
+      });
+      grid.addEventListener("click", (event) => {
+        if (event.detail !== 0) return;
+        const cell = event.target.closest(".cell");
+        if (cell) placePlayerShip(Number(cell.dataset.i));
       });
     }
   }
@@ -4042,6 +4305,7 @@ hr{border:none;border-top:1px solid rgba(126,110,255,.18);margin:14px 0}
   function init() {
     GameLog.init();
     updateRangerNameLabel();
+    buildBoardCoordinates();
     buildAirlockKeyboard();
     bindUI();
     bindKeyboard();
